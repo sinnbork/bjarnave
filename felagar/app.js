@@ -8,6 +8,7 @@ login:['Innskráning','Log in'],loginp:['Fréttir, skjöl og umræður um verkef
 forgot:['Gleymt lykilorð? Biddu Finna um nýjan hlekk.','Forgot your password? Ask Finni for a new link.'],bad:['Netfang eða lykilorð er ekki rétt.','The email or password isn’t right.'],
 open:['Skoða sýnishornið','Open the preview'],prev:['Sýnishorn: innskráningin er ekki tengd og athugasemdir vistast aðeins í þessum vafra.','Preview: the login isn’t connected yet, and comments stay in this browser only.'],
 wel:['Velkomin í hópinn','Welcome'],welp:['Veldu lykilorð til að ljúka skráningunni. Það þarf að vera að minnsta kosti 10 stafir.','Choose a password to finish. It needs at least 10 characters.'],cont:['Halda áfram','Continue'],save:['Vista lykilorð','Save password'],
+plq:['Fékkstu hlekk til að velja lykilorð?','Were you sent a link to choose a password?'],plp:['Ef hlekkurinn opnar bara þessa síðu skaltu afrita hann allan og líma hann hér.','If the link only opens this page, copy the whole link and paste it here.'],pll:['Hlekkurinn','The link'],badl:['Þetta er ekki allur hlekkurinn. Afritaðu hann aftur í heild.','That isn’t the whole link. Please copy all of it again.'],
 dead:['Hlekkurinn er útrunninn eða þegar notaður. Biddu Finna um nýjan.','This link has expired or was already used. Ask Finni for a new one.'],nomem:['Þessi aðgangur er ekki skráður í hópinn.','This login isn’t a member of the group.'],
 out:['Skrá út','Log out'],news:['Fréttir','News'],docs:['Skjöl','Documents'],talk:['Umræður','Discussion'],people:['Bjóða','Invite'],board:['Stjórnarspjall','Board chat'],
 boardp:['Aðeins stjórnin sér þetta spjall. Claude les það líka. Skrifaðu „Claude“ í skilaboðin þegar þú vilt fá svar, það kemur yfirleitt innan mínútu.','Only the board can see this chat. Claude reads it too. Write “Claude” in your message when you want an answer, which usually comes within a minute.'],
@@ -90,8 +91,10 @@ const fail=(form,k)=>{let e=form.querySelector('.err');if(!e){e=document.createE
 
 // ---------- drawing ----------
 let inv=null;
+// a one-time link: read when the page opens, when only the part after # changes, or when pasted
+const readInv=x=>{try{x=decodeURIComponent(x)}catch{}const m=/invite=([0-9a-z]+)/i.exec(x);if(!m)return false;inv={token:m[1]};const l=/[&;]l=(is|en)/.exec(x);if(l){L=l[1];try{localStorage.setItem('lang',L)}catch{}}return true};
 const pic='<img src="sanctuary.webp" alt="">';
-const loginView=()=>`<div class="login">${pic}<div><h1>${t('login')}</h1><p>${t('loginp')}</p>${cfg.preview?`<form id="lg"><button class="btn">${t('open')}</button></form>`:`<form id="lg"><label for="e">${t('email')}</label><input id="e" type="email" autocomplete="username" required><label for="p">${t('pw')}</label><input id="p" type="password" autocomplete="current-password" required><button class="btn">${t('login')}</button></form><p>${t('forgot')}</p>`}</div></div>`;
+const loginView=()=>`<div class="login">${pic}<div><h1>${t('login')}</h1><p>${t('loginp')}</p>${cfg.preview?`<form id="lg"><button class="btn">${t('open')}</button></form>`:`<form id="lg"><label for="e">${t('email')}</label><input id="e" type="email" autocomplete="username" required><label for="p">${t('pw')}</label><input id="p" type="password" autocomplete="current-password" required><button class="btn">${t('login')}</button></form><p>${t('forgot')}</p><details style="margin-top:20px"><summary>${t('plq')}</summary><p style="margin-top:10px">${t('plp')}</p><form id="pl"><label for="pk">${t('pll')}</label><input id="pk" autocomplete="off" autocapitalize="none" spellcheck="false" required><button class="btn">${t('cont')}</button></form></details>`}</div></div>`;
 const invView=()=>`<div class="login">${pic}<div><h1>${t('wel')}</h1><p>${t('welp')}</p><form id="iv"><input type="text" autocomplete="username" hidden><label for="np">${t('pw')}</label><input id="np" type="password" autocomplete="new-password" minlength="10" required><button class="btn">${t('save')}</button></form></div></div>`;
 let turn=0;
 async function draw(focus){const n=++turn;root.lang=L;document.title='Bjarnavé: '+t('area').toLowerCase();document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));
@@ -106,7 +109,7 @@ async function draw(focus){const n=++turn;root.lang=L;document.title='Bjarnavé:
  main.querySelectorAll('.body a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
  if(focus)main.focus({preventScroll:true})}
 const again=async()=>{D=await S.all();await draw()};
-addEventListener('hashchange',()=>{if(location.hash=='#main')return;scrollTo(0,0);draw(1)});
+addEventListener('hashchange',()=>{if(location.hash=='#main')return;readInv(location.hash);scrollTo(0,0);draw(1)});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.l){L=d.l;try{localStorage.setItem('lang',L)}catch{}const keep=[...main.querySelectorAll('textarea,input:not([type=password])')].map(x=>[x.id,x.value]);await draw();keep.forEach(([i,v])=>{const x=i&&$(i);if(x)x.value=v})}
  else if(b.id=='out'){await S.logout();me=D=null;location.hash='';draw()}
@@ -120,6 +123,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('.btn');b.disabled=true;
  try{
   if(f.id=='lg'){await S.login($('e')?.value.trim(),$('p')?.value);D=null;await draw(1)}
+  else if(f.id=='pl'){if(!readInv($('pk').value))throw 'badl';await draw();$('np').focus()}
   else if(f.id=='iv'){if(inv.token){const{data,error:x}=await sb.functions.invoke('invite',{body:{token:inv.token}});if(x)throw x.context?.status==410?'dead':'fail';const{error}=await sb.auth.verifyOtp({token_hash:data.token_hash,type:'recovery'});if(error)throw 'dead';inv.token=null}const{error}=await sb.auth.updateUser({password:$('np').value});if(error)throw 'fail';inv=null;history.replaceState(null,'',location.pathname);await S.who();await draw(1)}
   else if(f.id=='ch'){const x=$('m'),v=x.value.trim();await S.put('chat',{body:v});x.value='';if(/claude/i.test(v))ask();D.chat=await S.chat();$('log').innerHTML=chatLog();down();readAll();x.focus()}
   else if(f.dataset.on){await S.put('comments',{on_id:f.dataset.on,body:f.querySelector('textarea').value.trim()});await again()}
@@ -130,7 +134,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 document.addEventListener('change',async e=>{const x=e.target;if(!x.dataset.b)return;x.disabled=true;try{await S.board(x.dataset.b,x.checked);const m=D.members.find(m=>m.id==x.dataset.b);m.on_board=x.checked;if(m.id==me.id){me.on_board=x.checked;D=null;await draw()}}catch{x.checked=!x.checked;fail(x.closest('li'),'fail')}x.disabled=false});
 // Enter sends on a computer; on a phone it makes a new line
 document.addEventListener('keydown',e=>{if(e.target.id=='m'&&e.key=='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();e.target.form.requestSubmit()}});
-(async()=>{main.innerHTML=`<div class="wrap"><p>${t('load')}</p></div>`;const h=new URLSearchParams(location.hash.slice(1));if(h.get('invite')){inv={token:h.get('invite')};L=h.get('l')=='en'?'en':h.get('l')?'is':L;try{localStorage.setItem('lang',L)}catch{}}
+(async()=>{main.innerHTML=`<div class="wrap"><p>${t('load')}</p></div>`;readInv(location.hash);
  try{seen=localStorage.getItem('seen')||'';await S.start()}catch{me=null}
  await draw();if(me)try{localStorage.setItem('seen',new Date().toISOString())}catch{}})();
 }
