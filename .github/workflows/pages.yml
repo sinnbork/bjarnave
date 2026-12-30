@@ -1,0 +1,32 @@
+# Publishes the site to GitHub Pages. It uses its own concurrency group because
+# a stuck run of GitHub's built-in build holds the "pages" group.
+name: Publish site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect the site's files
+        run: |
+          mkdir _site
+          cp -r *.html *.svg *.jpg *.webp fonts felagar _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
