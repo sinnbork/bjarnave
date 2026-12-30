@@ -135,8 +135,8 @@ footer{padding-block:34px 44px;border-top:1px solid var(--line);font-size:15px;c
 </div></div>
 </div>
 <div class="nm"><h3><span lang="is">Vantar svar við þinni spurningu?</span><span lang="en">Is your question missing?</span></h3>
-<p lang="is">Sendu okkur spurningu eða áhyggjur í tölvupósti. Svör sem gætu gagnast fleirum birtast hér þegar við höfum farið yfir þau, án nafns þess sem spurði.</p>
-<p lang="en">Send us your question or concern by email. Answers that could help others are added here once we have reviewed them, without the name of the person who asked.</p>
+<p lang="is">Sendu okkur spurningu eða áhyggjur í tölvupósti og við svörum innan sólarhrings. Svör sem gætu gagnast fleirum birtast hér þegar við höfum farið yfir þau, án nafns þess sem spurði.</p>
+<p lang="en">Send us your question or concern by email and we will reply within 24 hours. Answers that could help others are added here once we have reviewed them, without the name of the person who asked.</p>
 <div class="btns" style="margin-top:18px"><a class="btn w" lang="is" href="mailto:ursusmaritimus.sanctuary@gmail.com?subject=Spurning%20um%20gri%C3%B0asta%C3%B0inn">Senda spurningu</a><a class="btn w" lang="en" href="mailto:ursusmaritimus.sanctuary@gmail.com?subject=Question%20about%20the%20sanctuary">Send a question</a></div>
 <p style="overflow-wrap:anywhere;margin-top:14px">ursusmaritimus.sanctuary@gmail.com</p></div></section>
 
@@ -157,6 +157,7 @@ footer{padding-block:34px 44px;border-top:1px solid var(--line);font-size:15px;c
 <p lang="en">This project uses Claude, an AI assistant made by Anthropic. Claude helps with research, drafts texts and emails, and keeps track of tasks. People make every decision, and nothing is sent or published in our name without a person’s approval. Claude has no vote and no access to the project’s money. It can make mistakes, so legal and veterinary questions go to qualified people before we rely on the answers.</p></div>
 <div><h2>Bjarnavé</h2><p><a href="https://www.karolinafund.com/project/view/6876">Karolina Fund</a>&ensp;<a href="https://www.facebook.com/profile.php?id=61597987207915">Facebook</a></p><p lang="is" style="margin-top:12px">Myndirnar á síðunni eru gerðar með gervigreind.</p><p lang="en" style="margin-top:12px">The pictures on this page were made with AI.</p></div></div></footer>
 <script>{
+if(location.hostname=='www.bjarnave.is')location.replace('https://bjarnave.is'+location.pathname+location.search+location.hash);
 const $=i=>document.getElementById(i),root=document.documentElement;
 // The campaign closes at midnight after 13 February 2027 (Iceland is on UTC)
 if(Date.now()>=Date.UTC(2027,1,14))document.body.classList.add('over');
@@ -174,8 +175,11 @@ if(d){const n=document.createElement('p');n.className='ai';n.textContent=d.note;
 for(const x of['is','en'])$(x).setAttribute('aria-pressed',x==l);document.querySelectorAll('img[data-is]').forEach(s=>s.alt=l=='is'?s.dataset.is:s.dataset.en);more.value=d?l:'';
 try{localStorage.setItem('lang',l)}catch{}};
 let l='is';try{l=localStorage.getItem('lang')||l}catch{}
-if(location.hash=='#english')l='en';
+const q=new URLSearchParams(location.search).get('lang');
+if(q=='is'||q=='en'||MORE[q])l=q;else if(location.hash=='#english')l='en';
 set(l=='en'||MORE[l]?l:'is');
 for(const x of['is','en'])$(x).addEventListener('click',()=>set(x));
 more.addEventListener('change',()=>more.value&&set(more.value));
+// Links such as ?lang=en#spurningar open one section in one language
+if(q&&location.hash.length>1)addEventListener('load',()=>document.fonts.ready.then(()=>$(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})));
 }</script></body></html>
