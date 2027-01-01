@@ -195,7 +195,7 @@ const set=async l=>{let d;
 if(MORE[l])try{d=await(await fetch(`lang/${l}.json`)).json();if(d.texts.length!=eng.length)throw 0}catch{l='en';d=0}
 document.querySelector('.ai')?.remove();put(d?d.texts:orig,d?l:'en');root.lang=l;document.title=d?d.title:l=='is'?'Bjarnavé: griðastaður fyrir ísbirni':'Bjarnavé: polar bear sanctuary';
 if(d){const n=document.createElement('p');n.className='ai';n.textContent=d.note;document.querySelector('main').prepend(n)}
-for(const x of['is','en'])$(x).setAttribute('aria-pressed',x==l);document.querySelectorAll('img[data-is]').forEach(s=>s.alt=l=='is'?s.dataset.is:s.dataset.en);more.value=d?l:'';
+for(const x of['is','en'])$(x).setAttribute('aria-pressed',x==l);document.querySelectorAll('a[href*="karolinafund.com"]').forEach(s=>s.href=l=='is'?'https://www.karolinafund.com/project/view/6876':'https://www.karolinafund.com/welcome/change_lang/EN?redirect=yes&1=project&2=view&3=6876');document.querySelectorAll('img[data-is]').forEach(s=>s.alt=l=='is'?s.dataset.is:s.dataset.en);more.value=d?l:'';
 try{localStorage.setItem('lang',l)}catch{}};
 let l='is';try{l=localStorage.getItem('lang')||l}catch{}
 const q=new URLSearchParams(location.search).get('lang');
